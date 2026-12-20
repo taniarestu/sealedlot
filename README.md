@@ -79,3 +79,5 @@ from an injected wallet on chain 97.
   needs `options.keyVerification` pointing at Sepolia.
 
 Scaffolded from the official `zama-ai/fhevm-hardhat-template`.
+
+Documentation: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
