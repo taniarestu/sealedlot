@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SealedLot — confidential Vickrey auctions on BNB Chain</title>
+<meta name="description" content="Sealed-bid second-price auctions for tokenized lots, settled in confidential cUSDC with Zama FHE on BNB Smart Chain testnet. Bids stay encrypted forever." />
+  <script type="module" crossorigin src="./assets/index-BG9Y879N.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BTvMKG29.css">
+</head>
+<body>
+<header>
+  <div class="brand">🔒 SealedLot</div>
+  <div class="head-right">
+    <span class="badge">BNB Smart Chain testnet · chain 97</span>
+    <button id="connect">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Auction a treasury lot.<br />Nobody sees a single bid.</h1>
+    <p>SealedLot is a sealed-bid, second-price (Vickrey) auction for tokenized
+    RWA/treasury lots, paid in confidential ERC-7984 stablecoin (cUSDCMock).
+    Bids are escrowed encrypted; the contract finds the winner and the second
+    price under Zama FHE. Only the outcome — winner and clearing price — ever
+    becomes public. Losing bids, and the winner's real bid, stay sealed forever.</p>
+  </section>
+
+  <section class="card" id="lot-card">
+    <h2>Live demo lot</h2>
+    <div class="addr-row">
+      <label for="auction">Auction contract</label>
+      <input id="auction" spellcheck="false" />
+      <button id="load">Load</button>
+      <a id="explorer" target="_blank" rel="noreferrer">Explorer ↗</a>
+    </div>
+    <div class="grid" id="lot-state"><p class="muted">Reading chain…</p></div>
+    <p class="muted small">State is read straight from a public BSC testnet RPC,
+    no wallet needed. Bid amounts are ciphertext handles on-chain — there is
+    nothing to peek at.</p>
+  </section>
+
+  <section class="card">
+    <h2>Bid, sealed</h2>
+    <ol class="steps">
+      <li><b>Shield.</b> Mint test USDCMock and wrap it into confidential cUSDCMock.
+        <div class="row">
+          <input id="shield-amount" type="number" min="1" value="1000" />
+          <span class="muted">USDCMock</span>
+          <button id="shield">Mint + approve + wrap</button>
+        </div>
+      </li>
+      <li><b>Bid.</b> Your amount is encrypted in this browser with the Zama SDK
+        and escrowed via <code>confidentialTransferAndCall</code>. Bidding again
+        tops up the same sealed entry.
+        <div class="row">
+          <input id="bid-amount" type="number" min="1" value="500" />
+          <span class="muted">cUSDCMock</span>
+          <button id="bid">Place sealed bid</button>
+        </div>
+      </li>
+      <li><b>Settle.</b> After the deadline anyone can close and finalize with the
+        relayer's KMS proof. Losers reclaim in full, the winner reclaims
+        bid − clearing price, the issuer collects the clearing price — all encrypted.
+        <div class="row wrap">
+          <button id="close">Close auction</button>
+          <button id="finalize">Finalize (public decrypt + proof)</button>
+          <button id="claim-refund">Claim my refund</button>
+          <button id="claim-proceeds">Claim issuer proceeds</button>
+        </div>
+      </li>
+    </ol>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Who can decrypt what</h2>
+    <table>
+      <thead><tr><th>Data</th><th>Bidder (own)</th><th>Others</th><th>Issuer</th><th>Auditor</th><th>Public</th></tr></thead>
+      <tbody>
+        <tr><td>Individual bid</td><td>yes</td><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+        <tr><td>Total escrow</td><td>no</td><td>no</td><td>no</td><td>aggregate only</td><td>no</td></tr>
+        <tr><td>Winner + clearing price</td><td colspan="5">everyone, after close</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small">Built for the Zama Developer Program Season 6
+    (BNB Privacy Hackathon, Zama track). Testnet only, mock tokens, no real funds.
+    Need tBNB? Use the official BNB Chain testnet faucet or the Telegram bot
+    <code>@bnbchain_official_bot</code>.</p>
+  </section>
+</main>
+
+<footer>SealedLot · Zama FHE · ERC-7984 · BNB Smart Chain testnet</footer>
+</body>
+</html>
