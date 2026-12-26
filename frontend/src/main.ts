@@ -65,6 +65,15 @@ const auction = () => auctionInput.value.trim() as Address;
 
 const fmtUsd = (v: bigint) => `${(Number(v) / 1e6).toLocaleString('en-US')} cUSDCMock`;
 const short = (a: string) => (a.length > 14 ? `${a.slice(0, 8)}…${a.slice(-6)}` : a);
+// On-chain strings (e.g. metadataURI) are attacker-controlled for arbitrary
+// auction addresses, so never interpolate them into innerHTML unescaped.
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+function amountOf(id: string): bigint {
+  const raw = ($(id) as HTMLInputElement).value.trim();
+  if (!/^\d+$/.test(raw) || BigInt(raw) === 0n) throw new Error('Enter a whole amount above zero.');
+  return BigInt(raw) * USD;
+}
 
 async function loadLot() {
   const addr = auction();
@@ -94,10 +103,10 @@ async function loadLot() {
     ];
     if (finalized && sold) stats.push(['Winner', short(winner)], ['Clearing price', fmtUsd(clearing)]);
     grid.innerHTML = stats
-      .map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`)
+      .map(([k, v]) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`)
       .join('');
   } catch (e) {
-    grid.innerHTML = `<p class="muted">Could not read that contract: ${String(e).slice(0, 200)}</p>`;
+    grid.innerHTML = `<p class="muted">Could not read that contract: ${esc(String(e).slice(0, 200))}</p>`;
   }
 }
 
@@ -156,8 +165,8 @@ busy('connect', async () => { await wallet(); log('Connected', account); });
 $('load').addEventListener('click', loadLot);
 
 busy('shield', async () => {
+  const amount = amountOf('shield-amount');
   const wc = await wallet();
-  const amount = BigInt(($('shield-amount') as HTMLInputElement).value || '0') * USD;
   await send('mint', wc.writeContract({ account: account!, address: USDC, abi: erc20Abi, functionName: 'mint', args: [account!, amount] }));
   await send('approve', wc.writeContract({ account: account!, address: USDC, abi: erc20Abi, functionName: 'approve', args: [CUSDC, amount] }));
   await send('wrap', wc.writeContract({ account: account!, address: CUSDC, abi: cusdcAbi, functionName: 'wrap', args: [account!, amount] }));
@@ -165,8 +174,8 @@ busy('shield', async () => {
 });
 
 busy('bid', async () => {
+  const amount = amountOf('bid-amount');
   const wc = await wallet();
-  const amount = BigInt(($('bid-amount') as HTMLInputElement).value || '0') * USD;
   log('Encrypting bid in your browser (relayer input proof can take ~30s)…');
   const enc = await (await fhe()).encryptValue({
     value: { type: 'uint64', value: amount },
